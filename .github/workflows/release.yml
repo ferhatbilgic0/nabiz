@@ -1,0 +1,31 @@
+name: Release
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    runs-on: macos-15
+    permissions:
+      contents: write # only to attach files to the GitHub Release
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - run: swift test
+      - run: scripts/build-app.sh
+      - run: scripts/verify-entitlements.sh dist/Nabiz.app
+      - name: Package
+        run: |
+          cd dist
+          ditto -c -k --keepParent Nabiz.app "Nabiz-${GITHUB_REF_NAME}.zip"
+          shasum -a 256 "Nabiz-${GITHUB_REF_NAME}.zip" > "Nabiz-${GITHUB_REF_NAME}.zip.sha256"
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "${GITHUB_REF_NAME}" dist/Nabiz-*.zip dist/Nabiz-*.zip.sha256 \
+            --repo "${GITHUB_REPOSITORY}" --title "Nabız ${GITHUB_REF_NAME}" --generate-notes

@@ -1,0 +1,25 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+# Least privilege: CI can only read the repo.
+permissions:
+  contents: read
+
+jobs:
+  build-test:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: Build
+        run: swift build
+      - name: Test
+        run: swift test
+      - name: Build signed (ad-hoc) app bundle
+        run: scripts/build-app.sh
+      - name: Verify entitlements (no network, sandbox on)
+        run: scripts/verify-entitlements.sh dist/Nabiz.app

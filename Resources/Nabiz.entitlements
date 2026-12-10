@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <!-- App Sandbox: the OS enforces that Nabız cannot touch the network or the
+         user's files. Deliberately NOT granted: com.apple.security.network.client/server. -->
+    <key>com.apple.security.app-sandbox</key><true/>
+    <!-- Read-only SMC access for temperatures, power and fan speed. -->
+    <key>com.apple.security.temporary-exception.iokit-user-client-class</key>
+    <array><string>AppleSMCClient</string></array>
+    <!-- Only the single file the user picks in the "Save as CSV" dialog. -->
+    <key>com.apple.security.files.user-selected.read-write</key><true/>
+</dict>
+</plist>
